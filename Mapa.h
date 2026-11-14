@@ -31,6 +31,8 @@ public:
     Sala& getSalaActual();
     Sala* getSala(int idSala);
     int getNumeroSalaActual() const;
+    // Para continuar una partida guardada
+    void setSalaActual(int idSala);
 
     // 0 = norte, 1 = sur, 2 = este, 3 = oeste.
     bool cambiarSala(int direccion);

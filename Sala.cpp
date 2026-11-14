@@ -18,12 +18,18 @@ void impactarEnemigos(Proyectil& proyectil, std::vector<T>& enemigos) {
     }
 }
 
-// Saca de la lista a los enemigos sin vida
+// Saca de la lista a los enemigos sin vida y devuelve sus puntos
 template <class T>
-void borrarMuertos(std::vector<T>& enemigos) {
+int borrarMuertos(std::vector<T>& enemigos) {
+    int puntos = 0;
+    for (const T& enemigo : enemigos)
+        if (!enemigo.estaVivo())
+            puntos += enemigo.getPuntos();
+
     enemigos.erase(std::remove_if(enemigos.begin(), enemigos.end(),
                                   [](const T& e) { return !e.estaVivo(); }),
                    enemigos.end());
+    return puntos;
 }
 
 template <class T>
@@ -51,6 +57,10 @@ int Sala::getPuerta(int direccion) const {
 bool Sala::esOpcional() const { return m_opcional; }
 bool Sala::estaCompletada() const { return m_completada; }
 void Sala::marcarCompletada() { m_completada = true; }
+void Sala::cargarComoCompletada() {
+    m_completada = true;
+    m_recompensaTomada = true;
+}
 bool Sala::tieneEnemigos() const { return m_tipo == 2 || m_tipo == 5; }
 
 void Sala::cargarEnemigos(const std::vector<RegistroEnemigo>& enemigos) {
@@ -68,9 +78,10 @@ void Sala::cargarRecompensas(const std::vector<Recompensa>& recompensas) {
 }
 
 void Sala::entrar() {
-    // Las salas sin enemigos quedan completadas apenas se entra
+    // Sin enemigos: el inicio se completa al entrar; tesoro y altar, al tomar la recompensa
     if (!tieneEnemigos()) {
-        m_completada = true;
+        if (m_recompensas.empty())
+            m_completada = true;
         return;
     }
     if (m_completada)
@@ -96,7 +107,9 @@ void Sala::hacerAparecerEnemigos() {
     }
 }
 
-bool Sala::actualizar(float dt, Jugador& jugador, std::vector<Proyectil>& proyectiles) {
+EventosSala Sala::actualizar(float dt, Jugador& jugador, std::vector<Proyectil>& proyectiles) {
+    EventosSala eventos;
+
     // Espera antes de que aparezcan los enemigos
     if (m_enCombate && m_tiempoParaAparecer > 0.f) {
         m_tiempoParaAparecer -= dt;
@@ -105,18 +118,17 @@ bool Sala::actualizar(float dt, Jugador& jugador, std::vector<Proyectil>& proyec
     }
 
     actualizarEnemigos(dt, jugador, proyectiles);
-    actualizarProyectiles(dt, jugador, proyectiles);
+    eventos.puntos = actualizarProyectiles(dt, jugador, proyectiles);
 
     // Sala limpia: se destraban las puertas y aparece la recompensa
-    bool seCompleto = false;
     if (m_enCombate && m_tiempoParaAparecer <= 0.f && !quedanEnemigos()) {
         m_enCombate = false;
         m_completada = true;
-        seCompleto = true;
+        eventos.seCompleto = true;
     }
 
-    revisarRecompensas(jugador);
-    return seCompleto;
+    eventos.recompensa = revisarRecompensas(jugador);
+    return eventos;
 }
 
 void Sala::actualizarEnemigos(float dt, Jugador& jugador, std::vector<Proyectil>& proyectiles) {
@@ -135,7 +147,7 @@ void Sala::actualizarEnemigos(float dt, Jugador& jugador, std::vector<Proyectil>
         hechicero.actualizar(dt, jugador, proyectiles);
 }
 
-void Sala::actualizarProyectiles(float dt, Jugador& jugador, std::vector<Proyectil>& proyectiles) {
+int Sala::actualizarProyectiles(float dt, Jugador& jugador, std::vector<Proyectil>& proyectiles) {
     for (Proyectil& proyectil : proyectiles) {
         proyectil.actualizar(dt);
 
@@ -156,26 +168,29 @@ void Sala::actualizarProyectiles(float dt, Jugador& jugador, std::vector<Proyect
     }
 
     // Limpieza de muertos y proyectiles apagados
-    borrarMuertos(m_acolitos);
-    borrarMuertos(m_hechiceros);
-    borrarMuertos(m_guardianes);
+    int puntos = borrarMuertos(m_acolitos);
+    puntos += borrarMuertos(m_hechiceros);
+    puntos += borrarMuertos(m_guardianes);
     proyectiles.erase(std::remove_if(proyectiles.begin(), proyectiles.end(),
                                      [](const Proyectil& p) { return !p.estaActivo(); }),
                       proyectiles.end());
+    return puntos;
 }
 
-void Sala::revisarRecompensas(Jugador& jugador) {
+const Recompensa* Sala::revisarRecompensas(Jugador& jugador) {
     if (!recompensasVisibles())
-        return;
+        return nullptr;
 
     // Se toma caminando encima; en los altares las demas desaparecen
     for (const Recompensa& recompensa : m_recompensas) {
         if (chocan(recompensa.getCaja(), jugador.getCaja())) {
             recompensa.aplicar(jugador);
             m_recompensaTomada = true;
-            return;
+            m_completada = true;
+            return &recompensa;
         }
     }
+    return nullptr;
 }
 
 bool Sala::quedanEnemigos() const {
@@ -191,7 +206,9 @@ bool Sala::puertasAbiertas() const {
 }
 
 bool Sala::recompensasVisibles() const {
-    return m_completada && !m_enCombate && !m_recompensaTomada && !m_recompensas.empty();
+    // En combate, despues de limpiar la sala; en tesoro y altar, siempre
+    const bool disponible = m_completada || !tieneEnemigos();
+    return disponible && !m_enCombate && !m_recompensaTomada && !m_recompensas.empty();
 }
 
 const std::vector<Recompensa>& Sala::getRecompensas() const {

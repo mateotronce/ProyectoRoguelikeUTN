@@ -8,6 +8,13 @@
 #include <vector>
 #include <SFML/Graphics.hpp>
 
+// Lo que paso en la sala durante un frame
+struct EventosSala {
+    bool seCompleto = false;                  // se elimino al ultimo enemigo
+    int puntos = 0;                           // puntos de los enemigos eliminados
+    const Recompensa* recompensa = nullptr;   // recompensa que se tomo
+};
+
 class Sala : public sf::Drawable {
 private:
     static constexpr float EsperaAparicion = 1.f;  // segundos
@@ -32,8 +39,9 @@ private:
 
     void hacerAparecerEnemigos();
     void actualizarEnemigos(float dt, Jugador& jugador, std::vector<Proyectil>& proyectiles);
-    void actualizarProyectiles(float dt, Jugador& jugador, std::vector<Proyectil>& proyectiles);
-    void revisarRecompensas(Jugador& jugador);
+    // Devuelven los puntos ganados y la recompensa tomada
+    int actualizarProyectiles(float dt, Jugador& jugador, std::vector<Proyectil>& proyectiles);
+    const Recompensa* revisarRecompensas(Jugador& jugador);
     bool quedanEnemigos() const;
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
@@ -48,6 +56,8 @@ public:
     bool esOpcional() const;
     bool estaCompletada() const;
     void marcarCompletada();
+    // Al continuar una partida: queda abierta y vacia
+    void cargarComoCompletada();
     bool tieneEnemigos() const;   // sala de combate o final
 
     void cargarEnemigos(const std::vector<RegistroEnemigo>& enemigos);
@@ -56,8 +66,7 @@ public:
     // Se llama al entrar: si la sala no esta completada traba las puertas
     void entrar();
 
-    // Devuelve true en el frame en que se termina de limpiar la sala
-    bool actualizar(float dt, Jugador& jugador, std::vector<Proyectil>& proyectiles);
+    EventosSala actualizar(float dt, Jugador& jugador, std::vector<Proyectil>& proyectiles);
 
     bool estaLimpia() const;
     bool puertasAbiertas() const;

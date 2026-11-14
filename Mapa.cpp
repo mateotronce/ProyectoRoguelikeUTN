@@ -83,6 +83,11 @@ int Mapa::getNumeroSalaActual() const {
     return m_salaActual;
 }
 
+void Mapa::setSalaActual(int idSala) {
+    if (idSala >= 1 && idSala <= 10)
+        m_salaActual = idSala;
+}
+
 bool Mapa::cambiarSala(int direccion) {
     if (!m_cargado || direccion < 0 || direccion > 3)
         return false;

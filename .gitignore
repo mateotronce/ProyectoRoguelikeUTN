@@ -74,3 +74,6 @@ ROGUELIKE.layout
 
 
 SFML-3.1.0/
+
+# guardado de cada jugador
+data/Partida.dat

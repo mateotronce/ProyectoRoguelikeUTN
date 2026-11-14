@@ -30,6 +30,8 @@ public:
     // Nombre y efectos, para mostrar en pantalla
     std::string getDescripcion() const;
     bool tieneMaldicion() const;
+    int getIdMejora() const;
+    int getIdMaldicion() const;   // -1 si no tiene
     void aplicar(Jugador& jugador) const;
 
     void setPosicion(sf::Vector2f pos);

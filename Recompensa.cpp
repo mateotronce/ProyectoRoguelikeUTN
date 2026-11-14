@@ -43,6 +43,8 @@ void Recompensa::prepararForma() {
 int Recompensa::getId() const { return m_id; }
 std::string Recompensa::getNombre() const { return m_nombre; }
 bool Recompensa::tieneMaldicion() const { return m_tieneMaldicion; }
+int Recompensa::getIdMejora() const { return m_mejora.getId(); }
+int Recompensa::getIdMaldicion() const { return m_tieneMaldicion ? m_maldicion.getId() : -1; }
 
 std::string Recompensa::getDescripcion() const {
     std::string texto = m_nombre;
