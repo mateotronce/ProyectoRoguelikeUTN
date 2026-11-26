@@ -11,7 +11,7 @@ bool ArchivoPartida::existe() const
 
 bool ArchivoPartida::hayPartidaActiva() const
 {
-    return existe() && !leer().finalizada;
+    return existe() && !leer().getFinalizada();
 }
 
 RegistroPartida ArchivoPartida::leer() const

@@ -45,7 +45,7 @@ bool CargadorDatos::armarMapa(Mapa& mapa) const
 RegistroEnemigo CargadorDatos::getEnemigo(int idEnemigo) const
 {
     for (const RegistroEnemigo& reg : m_enemigos)
-        if (reg.idEnemigo == idEnemigo)
+        if (reg.getIdEnemigo() == idEnemigo)
             return reg;
 
     return RegistroEnemigo();
@@ -54,9 +54,9 @@ RegistroEnemigo CargadorDatos::getEnemigo(int idEnemigo) const
 Objeto CargadorDatos::getModificador(int idModificador) const
 {
     for (const RegistroModificador& reg : m_modificadores)
-        if (reg.idModificador == idModificador)
-            return Objeto(reg.idModificador, reg.nombre, reg.esMaldicion,
-                          reg.atributo1, reg.valor1, reg.atributo2, reg.valor2);
+        if (reg.getIdModificador() == idModificador)
+            return Objeto(reg.getIdModificador(), reg.getNombre(), reg.getEsMaldicion(),
+                          reg.getAtributo1(), reg.getValor1(), reg.getAtributo2(), reg.getValor2());
 
     return Objeto();
 }
@@ -67,9 +67,9 @@ std::vector<RegistroEnemigo> CargadorDatos::getEnemigosDeSala(int idSala) const
 
     // Se repite el registro del enemigo segun la cantidad
     for (const RegistroSalaEnemigo& reg : m_salaEnemigos)
-        if (reg.idSala == idSala)
-            for (int i = 0; i < reg.cantidad; i++)
-                enemigos.push_back(getEnemigo(reg.idEnemigo));
+        if (reg.getIdSala() == idSala)
+            for (int i = 0; i < reg.getCantidad(); i++)
+                enemigos.push_back(getEnemigo(reg.getIdEnemigo()));
 
     return enemigos;
 }
@@ -80,17 +80,17 @@ std::vector<Recompensa> CargadorDatos::getRecompensasDeSala(int idSala) const
 
     for (const RegistroRecompensa& reg : m_recompensas)
     {
-        if (reg.idSala != idSala)
+        if (reg.getIdSala() != idSala)
             continue;
 
-        Objeto mejora = getModificador(reg.idMejora);
+        Objeto mejora = getModificador(reg.getIdMejora());
 
         // Las reliquias de los altares traen una maldicion
-        if (reg.idMaldicion != -1)
-            recompensas.push_back(Recompensa(reg.idRecompensa, reg.nombre, mejora,
-                                             reg.multiplicador, getModificador(reg.idMaldicion)));
+        if (reg.getIdMaldicion() != -1)
+            recompensas.push_back(Recompensa(reg.getIdRecompensa(), reg.getNombre(), mejora,
+                                             reg.getMultiplicador(), getModificador(reg.getIdMaldicion())));
         else
-            recompensas.push_back(Recompensa(reg.idRecompensa, reg.nombre, mejora, reg.multiplicador));
+            recompensas.push_back(Recompensa(reg.getIdRecompensa(), reg.getNombre(), mejora, reg.getMultiplicador()));
     }
     return recompensas;
 }

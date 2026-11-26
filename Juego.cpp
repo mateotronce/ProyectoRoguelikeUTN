@@ -64,22 +64,22 @@ void Juego::cargarPartida(const RegistroPartida& partida)
     // Mapa desde cero; las salas completadas quedan abiertas y vacias
     m_datos.armarMapa(m_mapa);
     for (int i = 0; i < 10; i++)
-        if (partida.salasCompletadas[i])
+        if (partida.getSalaCompletada(i))
             m_mapa.getSala(i + 1)->cargarComoCompletada();
-    m_mapa.setSalaActual(partida.salaActual);
+    m_mapa.setSalaActual(partida.getSalaActual());
 
     // Estadisticas (primero la vida maxima para que no recorte la vida actual)
     m_jugador = Jugador({400.f, 300.f});
-    m_jugador.setNombre(partida.nombreJugador);
-    m_jugador.setVidaMaxima(partida.vidaMaxima);
-    m_jugador.setVida(partida.vidaActual);
-    m_jugador.setDanio(partida.danio);
-    m_jugador.setVel(partida.velocidad);
-    m_jugador.setCantidadProyectiles(partida.cantidadProyectiles);
-    m_jugador.setAlcance(partida.alcance);
-    m_jugador.setVelocidadProyectil(partida.velocidadProyectil);
-    m_jugador.setCadencia(partida.cadencia);
-    m_jugador.setVidaOculta(partida.vidaOculta);
+    m_jugador.setNombre(partida.getNombreJugador());
+    m_jugador.setVidaMaxima(partida.getVidaMaxima());
+    m_jugador.setVida(partida.getVidaActual());
+    m_jugador.setDanio(partida.getDanio());
+    m_jugador.setVel(partida.getVelocidad());
+    m_jugador.setCantidadProyectiles(partida.getCantidadProyectiles());
+    m_jugador.setAlcance(partida.getAlcance());
+    m_jugador.setVelocidadProyectil(partida.getVelocidadProyectil());
+    m_jugador.setCadencia(partida.getCadencia());
+    m_jugador.setVidaOculta(partida.getVidaOculta());
 
     // Aparece en la primera puerta de la sala, lejos de donde salen los enemigos
     Sala& sala = m_mapa.getSalaActual();
@@ -99,19 +99,19 @@ void Juego::cargarPartida(const RegistroPartida& partida)
 void Juego::guardarPartida()
 {
     // Copia el estado actual al registro y lo graba
-    m_partida.vidaActual = m_jugador.getVida();
-    m_partida.vidaMaxima = m_jugador.getVidaMaxima();
-    m_partida.danio = m_jugador.getDanio();
-    m_partida.velocidad = static_cast<int>(m_jugador.getVel());
-    m_partida.cantidadProyectiles = m_jugador.getCantidadProyectiles();
-    m_partida.alcance = m_jugador.getAlcance();
-    m_partida.velocidadProyectil = static_cast<int>(m_jugador.getVelocidadProyectil());
-    m_partida.cadencia = static_cast<int>(m_jugador.getCadencia());
-    m_partida.vidaOculta = m_jugador.tieneVidaOculta();
+    m_partida.setVidaActual(m_jugador.getVida());
+    m_partida.setVidaMaxima(m_jugador.getVidaMaxima());
+    m_partida.setDanio(m_jugador.getDanio());
+    m_partida.setVelocidad(static_cast<int>(m_jugador.getVel()));
+    m_partida.setCantidadProyectiles(m_jugador.getCantidadProyectiles());
+    m_partida.setAlcance(m_jugador.getAlcance());
+    m_partida.setVelocidadProyectil(static_cast<int>(m_jugador.getVelocidadProyectil()));
+    m_partida.setCadencia(static_cast<int>(m_jugador.getCadencia()));
+    m_partida.setVidaOculta(m_jugador.tieneVidaOculta());
 
-    m_partida.salaActual = m_mapa.getNumeroSalaActual();
+    m_partida.setSalaActual(m_mapa.getNumeroSalaActual());
     for (int i = 0; i < 10; i++)
-        m_partida.salasCompletadas[i] = m_mapa.getSala(i + 1)->estaCompletada();
+        m_partida.setSalaCompletada(i, m_mapa.getSala(i + 1)->estaCompletada());
 
     if (!m_archivo.guardar(m_partida))
         std::cerr << "No se pudo guardar la partida\n";
@@ -120,11 +120,11 @@ void Juego::guardarPartida()
 void Juego::terminarPartida(bool victoria)
 {
     if (victoria)
-        m_partida.puntaje += PuntosVictoria;
+        m_partida.setPuntaje(m_partida.getPuntaje() + PuntosVictoria);
 
     // Una partida finalizada no se puede continuar
-    m_partida.finalizada = true;
-    m_partida.victoria = victoria;
+    m_partida.setFinalizada(true);
+    m_partida.setVictoria(victoria);
     guardarPartida();
     cambiarEstado(Estado::Fin);
 }
@@ -132,11 +132,11 @@ void Juego::terminarPartida(bool victoria)
 // Agrega el id en el primer lugar libre del historial
 void Juego::registrarModificador(int idModificador)
 {
-    for (int& id : m_partida.modificadores)
+    for (int i = 0; i < RegistroPartida::CantidadModificadores; i++)
     {
-        if (id == -1)
+        if (m_partida.getModificador(i) == -1)
         {
-            id = idModificador;
+            m_partida.setModificador(i, idModificador);
             return;
         }
     }
@@ -263,7 +263,7 @@ void Juego::actualizarPartida(float dt)
 
     // Sala actual: enemigos, proyectiles y recompensas
     const EventosSala eventos = m_mapa.getSalaActual().actualizar(dt, m_jugador, m_proyectiles);
-    m_partida.puntaje += eventos.puntos;
+    m_partida.setPuntaje(m_partida.getPuntaje() + eventos.puntos);
 
     if (!m_jugador.estaVivo())
     {
@@ -283,7 +283,7 @@ void Juego::actualizarPartida(float dt)
     // Sala limpia: suma puntos y guarda; en la sala 10 se gana
     if (eventos.seCompleto)
     {
-        m_partida.puntaje += PuntosSala;
+        m_partida.setPuntaje(m_partida.getPuntaje() + PuntosSala);
         if (m_mapa.getNumeroSalaActual() == 10)
         {
             terminarPartida(true);
@@ -345,7 +345,7 @@ void Juego::dibujar()
     case Estado::Fin:
         dibujarPartida();
         dibujarOscurecido();
-        if (m_partida.victoria)
+        if (m_partida.getVictoria())
         {
             dibujarTextoCentrado("VICTORIA", 56, 140.f, sf::Color(230, 190, 50));
             dibujarTextoCentrado("El ultimo sello se rompio", 22, 215.f);
@@ -355,8 +355,8 @@ void Juego::dibujar()
             dibujarTextoCentrado("DERROTA", 56, 140.f, sf::Color(200, 50, 50));
             dibujarTextoCentrado("La cripta te reclamo", 22, 215.f);
         }
-        dibujarTextoCentrado(std::string(m_partida.nombreJugador) + "  -  Puntaje: "
-                             + std::to_string(m_partida.puntaje), 26, 280.f);
+        dibujarTextoCentrado(std::string(m_partida.getNombreJugador()) + "  -  Puntaje: "
+                             + std::to_string(m_partida.getPuntaje()), 26, 280.f);
         m_menuFin.dibujar(m_ventana);
         break;
     }
@@ -390,7 +390,7 @@ void Juego::dibujarHud()
     // Sala y puntaje arriba a la derecha
     const Sala& sala = m_mapa.getSalaActual();
     sf::Text texto(m_fuente, "Sala " + std::to_string(sala.getId())
-                   + "    Puntos " + std::to_string(m_partida.puntaje), 18);
+                   + "    Puntos " + std::to_string(m_partida.getPuntaje()), 18);
     texto.setPosition({560.f, 14.f});
     m_ventana.draw(texto);
 

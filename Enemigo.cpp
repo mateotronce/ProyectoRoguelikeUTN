@@ -5,11 +5,11 @@ Enemigo::Enemigo(const RegistroEnemigo& datos, sf::Vector2f pos, sf::Vector2f ta
     : m_forma(tamanio)
 {
 
-    Vida = datos.vida;
-    Danio = datos.danio;
-    Velocidad = datos.velocidad;
-    Puntos = datos.puntos;
-    CadenciaDisparo = datos.cadenciaDisparo;
+    Vida = datos.getVida();
+    Danio = datos.getDanio();
+    Velocidad = datos.getVelocidad();
+    Puntos = datos.getPuntos();
+    CadenciaDisparo = datos.getCadenciaDisparo();
 
     // Forma centrada en su posicion
     m_forma.setOrigin(tamanio / 2.f);

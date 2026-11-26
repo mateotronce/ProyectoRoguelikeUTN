@@ -30,16 +30,16 @@ bool Mapa::cargar(const std::vector<RegistroSala>& registros) {
     for (int i = 0; i < 10; i++) {
         const RegistroSala& datos = registros[i];
 
-        if (datos.idSala < 1 || datos.idSala > 10)
+        if (datos.getIdSala() < 1 || datos.getIdSala() > 10)
             return false;
-        if (vistos[datos.idSala - 1])
+        if (vistos[datos.getIdSala() - 1])
             return false;
-        if (datos.tipo < 1 || datos.tipo > 5)
+        if (datos.getTipo() < 1 || datos.getTipo() > 5)
             return false;
 
         int puertas[4] = {
-            datos.salaNorte, datos.salaSur,
-            datos.salaEste, datos.salaOeste
+            datos.getSalaNorte(), datos.getSalaSur(),
+            datos.getSalaEste(), datos.getSalaOeste()
         };
 
         for (int p = 0; p < 4; p++) {
@@ -47,8 +47,8 @@ bool Mapa::cargar(const std::vector<RegistroSala>& registros) {
                 return false;
         }
 
-        vistos[datos.idSala - 1] = true;
-        nuevasSalas[datos.idSala - 1] = Sala(datos);
+        vistos[datos.getIdSala() - 1] = true;
+        nuevasSalas[datos.getIdSala() - 1] = Sala(datos);
     }
 
     for (int i = 0; i < 10; i++) {

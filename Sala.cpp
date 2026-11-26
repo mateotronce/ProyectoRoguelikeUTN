@@ -39,13 +39,13 @@ void dibujarTodos(sf::RenderTarget& target, sf::RenderStates states, const std::
 }
 
 Sala::Sala(const RegistroSala& datos) {
-    m_idSala = datos.idSala;
-    m_tipo = datos.tipo;
-    m_puertas[0] = datos.salaNorte;
-    m_puertas[1] = datos.salaSur;
-    m_puertas[2] = datos.salaEste;
-    m_puertas[3] = datos.salaOeste;
-    m_opcional = datos.opcional;
+    m_idSala = datos.getIdSala();
+    m_tipo = datos.getTipo();
+    m_puertas[0] = datos.getSalaNorte();
+    m_puertas[1] = datos.getSalaSur();
+    m_puertas[2] = datos.getSalaEste();
+    m_puertas[3] = datos.getSalaOeste();
+    m_opcional = datos.getOpcional();
 }
 
 int Sala::getId() const { return m_idSala; }
@@ -101,9 +101,9 @@ void Sala::hacerAparecerEnemigos() {
         const sf::Vector2f pos = PuntosAparicion[i % 5];
 
         // tipo: 1 cuerpo a cuerpo, 2 a distancia, 3 tanque
-        if (datos.tipo == 1) m_acolitos.emplace_back(datos, pos);
-        else if (datos.tipo == 2) m_hechiceros.emplace_back(datos, pos);
-        else if (datos.tipo == 3) m_guardianes.emplace_back(datos, pos);
+        if (datos.getTipo() == 1) m_acolitos.emplace_back(datos, pos);
+        else if (datos.getTipo() == 2) m_hechiceros.emplace_back(datos, pos);
+        else if (datos.getTipo() == 3) m_guardianes.emplace_back(datos, pos);
     }
 }
 

@@ -101,15 +101,16 @@ public:
         return -1;
     }
 
-    void vaciar()
+    bool vaciar()
     {
         FILE *p = fopen(_ruta.c_str(), "wb");
 
         if (p == NULL)
         {
-            return;
+            return false;
         }
 
         fclose(p);
+        return true;
     }
 };
