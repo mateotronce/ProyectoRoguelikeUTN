@@ -32,12 +32,14 @@ int borrarMuertos(std::vector<T>& enemigos) {
     return puntos;
 }
 
+// DIBUJO GENERICO: recorre cualquier vector de objetos dibujables por SFML.
 template <class T>
 void dibujarTodos(sf::RenderTarget& target, sf::RenderStates states, const std::vector<T>& lista) {
     for (const T& elemento : lista)
         target.draw(elemento, states);
 }
 
+// CONSTRUCTOR DE SALA: copia identidad, tipo, puertas y opcionalidad desde el RegistroSala.
 Sala::Sala(const RegistroSala& datos) {
     m_idSala = datos.getIdSala();
     m_tipo = datos.getTipo();
@@ -48,6 +50,7 @@ Sala::Sala(const RegistroSala& datos) {
     m_opcional = datos.getOpcional();
 }
 
+// GETTERS Y ESTADOS: consultas de identidad, conexiones y progreso de la sala.
 int Sala::getId() const { return m_idSala; }
 int Sala::getTipo() const { return m_tipo; }
 int Sala::getPuerta(int direccion) const {
@@ -57,16 +60,19 @@ int Sala::getPuerta(int direccion) const {
 bool Sala::esOpcional() const { return m_opcional; }
 bool Sala::estaCompletada() const { return m_completada; }
 void Sala::marcarCompletada() { m_completada = true; }
+// RESTAURACION DE SALA: queda completada y con la recompensa marcada como tomada.
 void Sala::cargarComoCompletada() {
     m_completada = true;
     m_recompensaTomada = true;
 }
 bool Sala::tieneEnemigos() const { return m_tipo == 2 || m_tipo == 5; }
 
+// CARGA DE REGISTROS: copia al vector de la sala los datos recibidos de CargadorDatos.
 void Sala::cargarEnemigos(const std::vector<RegistroEnemigo>& enemigos) {
     m_enemigosDeLaSala = enemigos;
 }
 
+// CARGA Y POSICION DE RECOMPENSAS: copia los objetos y los distribuye horizontalmente.
 void Sala::cargarRecompensas(const std::vector<Recompensa>& recompensas) {
     m_recompensas = recompensas;
 
@@ -77,6 +83,7 @@ void Sala::cargarRecompensas(const std::vector<Recompensa>& recompensas) {
         m_recompensas[i].setPosicion({inicio + separacion * i, 300.f});
 }
 
+// ENTRADA A SALA: si hay combate pendiente, limpia enemigos anteriores y prepara su aparicion.
 void Sala::entrar() {
     // Sin enemigos: el inicio se completa al entrar; tesoro y altar, al tomar la recompensa
     if (!tieneEnemigos()) {
@@ -95,8 +102,10 @@ void Sala::entrar() {
     m_tiempoParaAparecer = EsperaAparicion;
 }
 
+// APARICION DE ENEMIGOS: convierte cada registro almacenado en un objeto de la clase correspondiente.
 void Sala::hacerAparecerEnemigos() {
     for (size_t i = 0; i < m_enemigosDeLaSala.size(); i++) {
+        // DECLARACION DE DATOS: referencia constante al registro del enemigo; se pasa a su constructor junto con la posicion.
         const RegistroEnemigo& datos = m_enemigosDeLaSala[i];
         const sf::Vector2f pos = PuntosAparicion[i % 5];
 
@@ -107,7 +116,9 @@ void Sala::hacerAparecerEnemigos() {
     }
 }
 
+// ACTUALIZACION DE SALA: controla la espera, enemigos, proyectiles, final de combate y recompensas.
 EventosSala Sala::actualizar(float dt, Jugador& jugador, std::vector<Proyectil>& proyectiles) {
+    // Instancia local que acumula los resultados que recibe Juego en este frame.
     EventosSala eventos;
 
     // Espera antes de que aparezcan los enemigos
@@ -131,6 +142,7 @@ EventosSala Sala::actualizar(float dt, Jugador& jugador, std::vector<Proyectil>&
     return eventos;
 }
 
+// COMBATE: mueve a los enemigos, comprueba contacto y pasa el vector compartido al Hechicero.
 void Sala::actualizarEnemigos(float dt, Jugador& jugador, std::vector<Proyectil>& proyectiles) {
     // Movimiento y ataque por contacto
     for (Acolito& acolito : m_acolitos) {
@@ -143,10 +155,12 @@ void Sala::actualizarEnemigos(float dt, Jugador& jugador, std::vector<Proyectil>
         if (chocan(guardian.getCaja(), jugador.getCaja()))
             guardian.Ataque(jugador);
     }
+    // DISPAROS ENEMIGOS: el hechicero recibe el mismo vector que llego desde Juego.
     for (Hechicero& hechicero : m_hechiceros)
         hechicero.actualizar(dt, jugador, proyectiles);
 }
 
+// COLISIONES DE PROYECTILES: actualiza los disparos y distingue a quien pueden danar por su procedencia.
 int Sala::actualizarProyectiles(float dt, Jugador& jugador, std::vector<Proyectil>& proyectiles) {
     for (Proyectil& proyectil : proyectiles) {
         proyectil.actualizar(dt);
@@ -155,6 +169,7 @@ int Sala::actualizarProyectiles(float dt, Jugador& jugador, std::vector<Proyecti
         if (!AreaSala.contains(proyectil.getPosicion()))
             proyectil.desactivar();
 
+        // Si es enemigo, colisiona con el jugador; si no, con los tres tipos de enemigos.
         if (proyectil.esEnemigo()) {
             if (proyectil.estaActivo() && chocan(proyectil.getCaja(), jugador.getCaja())) {
                 jugador.recibirDanio(proyectil.getDanio());
@@ -171,12 +186,14 @@ int Sala::actualizarProyectiles(float dt, Jugador& jugador, std::vector<Proyecti
     int puntos = borrarMuertos(m_acolitos);
     puntos += borrarMuertos(m_hechiceros);
     puntos += borrarMuertos(m_guardianes);
+    // ELIMINACION DE PROYECTILES: remove_if identifica los inactivos y erase los retira del vector.
     proyectiles.erase(std::remove_if(proyectiles.begin(), proyectiles.end(),
                                      [](const Proyectil& p) { return !p.estaActivo(); }),
                       proyectiles.end());
     return puntos;
 }
 
+// RECOGIDA: comprueba contacto con una recompensa visible, la aplica y devuelve un puntero a ella.
 const Recompensa* Sala::revisarRecompensas(Jugador& jugador) {
     if (!recompensasVisibles())
         return nullptr;
@@ -193,28 +210,34 @@ const Recompensa* Sala::revisarRecompensas(Jugador& jugador) {
     return nullptr;
 }
 
+// CONDICION DE COMBATE: verifica si algun vector de enemigos sigue teniendo elementos.
 bool Sala::quedanEnemigos() const {
     return !m_acolitos.empty() || !m_hechiceros.empty() || !m_guardianes.empty();
 }
 
+// SALA LIMPIA: esta completada o no es una sala de combate.
 bool Sala::estaLimpia() const {
     return m_completada || !tieneEnemigos();
 }
 
+// PUERTAS: quedan cerradas solamente mientras m_enCombate sea true.
 bool Sala::puertasAbiertas() const {
     return !m_enCombate;
 }
 
+// VISIBILIDAD: requiere sala disponible, sin combate, recompensa no tomada y vector no vacio.
 bool Sala::recompensasVisibles() const {
     // En combate, despues de limpiar la sala; en tesoro y altar, siempre
     const bool disponible = m_completada || !tieneEnemigos();
     return disponible && !m_enCombate && !m_recompensaTomada && !m_recompensas.empty();
 }
 
+// Devuelve el vector por referencia constante para consultar recompensas sin copiarlo.
 const std::vector<Recompensa>& Sala::getRecompensas() const {
     return m_recompensas;
 }
 
+// COLISION DE PUERTAS: rectangulo que activa el cambio de sala segun direccion.
 sf::FloatRect Sala::getZonaPuerta(int direccion) {
     switch (direccion) {
         case 0:  return sf::FloatRect({350.f, 50.f}, {100.f, 8.f});   // Norte
@@ -224,6 +247,7 @@ sf::FloatRect Sala::getZonaPuerta(int direccion) {
     }
 }
 
+// POSICION DE ENTRADA: punto donde aparece el jugador al cruzar una puerta.
 sf::Vector2f Sala::getEntrada(int direccion) {
     switch (direccion) {
         case 0:  return {400.f, 95.f};   // Norte
@@ -233,6 +257,7 @@ sf::Vector2f Sala::getEntrada(int direccion) {
     }
 }
 
+// DIBUJO DE SALA: piso, paredes, puertas, recompensas y enemigos activos.
 void Sala::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     // Piso con un borde grueso que hace de pared
     sf::RectangleShape piso(AreaSala.size);

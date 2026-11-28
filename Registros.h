@@ -2,7 +2,7 @@
 #include <cstring>
 
 // registros binarios de los archivos .dat
-// son structs para poder grabarlos con fwrite/fread
+// Son clases con atributos privados de tamano fijo, usadas con fread/fwrite en este proyecto.
 // las entidades del juego (Sala, Enemigo, Objeto, Recompensa, Jugador) se construyen a partir de estos registros
 
 // copia un texto a un char[] sin desbordarlo y siempre lo termina en '\0'.
@@ -17,6 +17,7 @@ class RegistroSala
 {
 
 private:
+    // ATRIBUTOS PRIVADOS: datos del registro; se accede mediante metodos publicos.
     int _idSala;
     int _tipo;
     int _salaNorte;
@@ -26,6 +27,7 @@ private:
     bool _opcional;
 
 public:
+    // CONSTRUCTOR Y ACCESO: inicializa campos; getters y setters consultan o modifican el registro.
     RegistroSala();
 
     int getIdSala() const;
@@ -55,6 +57,7 @@ private:
     int _cantidad;
 
 public:
+    // CONSTRUCTOR Y ACCESO: identifica la sala, el tipo de enemigo y la cantidad.
     RegistroSalaEnemigo();
 
     int getIdSala() const;
@@ -80,6 +83,7 @@ private:
     int _puntos;
 
 public:
+    // CONSTRUCTOR Y ACCESO: estadisticas base y nombre del tipo de enemigo.
     RegistroEnemigo();
 
     int getIdEnemigo() const;
@@ -118,6 +122,7 @@ private:
     int _valor2;
 
 public:
+    // CONSTRUCTOR Y ACCESO: tipo de modificador y hasta dos efectos.
     RegistroModificador();
 
     int getIdModificador() const;
@@ -149,6 +154,7 @@ private:
     int _idMaldicion;     // -1 = sin maldicion
 
 public:
+    // CONSTRUCTOR Y ACCESO: vinculos por ID con sala, mejora y maldicion.
     RegistroRecompensa();
 
     int getIdRecompensa() const;
@@ -170,6 +176,7 @@ class RegistroPartida
 {
 
 private:
+    // DATOS PERSISTIDOS: nombre, estadisticas, sala actual, progreso, historial y resultado.
     char _nombreJugador[20];
     int _vidaActual;
     int _vidaMaxima;
@@ -188,10 +195,13 @@ private:
     bool _victoria;
 
 public:
+    // TAMANOS FIJOS: cantidad de posiciones de los arreglos de progreso e historial.
     static const int CantidadSalasCompletadas = 10;
     static const int CantidadModificadores = 20;
+    // CONSTRUCTOR: configura el estado inicial de una nueva partida.
     RegistroPartida();
 
+    // GETTERS: recuperan los datos del guardado, incluidas las posiciones de los arreglos.
     const char* getNombreJugador() const;
     int getVidaActual() const;
     int getVidaMaxima() const;
@@ -209,6 +219,7 @@ public:
     bool getFinalizada() const;
     bool getVictoria() const;
 
+    // SETTERS: actualizan el registro antes de escribirlo en Partida.dat.
     void setNombreJugador(const char* nombreJugador);
     void setVidaActual(int valor);
     void setVidaMaxima(int valor);

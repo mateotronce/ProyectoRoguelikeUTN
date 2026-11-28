@@ -2,6 +2,7 @@
 #include "Sala.h"
 #include <vector>
 
+// MAPA: contiene las diez salas y controla cual esta activa.
 class Mapa {
 private:
     // Cada numero es el ID de una sala. El 0 significa espacio vacio.
@@ -15,9 +16,11 @@ private:
 
     // Guardamos los objetos Sala por separado de sus posiciones.
     Sala m_salas[10];
+    // ID DE SALA ACTUAL: empieza en 1; el arreglo de salas usa indices desde 0.
     int m_salaActual = 1;
     bool m_cargado = false;
 
+    // Busca un ID en la matriz y devuelve fila y columna por referencia.
     bool buscarPosicion(int idSala, int& fila, int& columna) const;
 
 public:
@@ -28,6 +31,7 @@ public:
     // Devuelve el ID que hay en una casilla (0 si esta vacia o fuera del mapa).
     int getIdEnPosicion(int fila, int columna) const;
 
+    // ACCESO A SALAS: referencia a la actual o puntero a una sala por ID, sin copiar objetos.
     Sala& getSalaActual();
     Sala* getSala(int idSala);
     int getNumeroSalaActual() const;

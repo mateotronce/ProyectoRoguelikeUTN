@@ -4,6 +4,7 @@
 
 //  funciones auxiliares para no repetir los campos
 
+// CREAR REGISTRO DE SALA: asigna ID, tipo, puertas y opcionalidad mediante setters.
 RegistroSala crearSala(int id, int tipo, int norte, int sur, int este, int oeste, bool opcional)
 {
     RegistroSala r;
@@ -17,6 +18,7 @@ RegistroSala crearSala(int id, int tipo, int norte, int sur, int este, int oeste
     return r;
 }
 
+// CREAR RELACION SALA-ENEMIGO: indica que tipo aparece y cuantas veces.
 RegistroSalaEnemigo crearSalaEnemigo(int idSala, int idEnemigo, int cantidad)
 {
     RegistroSalaEnemigo r;
@@ -26,6 +28,7 @@ RegistroSalaEnemigo crearSalaEnemigo(int idSala, int idEnemigo, int cantidad)
     return r;
 }
 
+// CREAR REGISTRO DE ENEMIGO: define sus estadisticas base.
 RegistroEnemigo crearEnemigo(int id, const char* nombre, int tipo, int vida,
                                     int danio, int velocidad, int cadencia, int puntos)
 {
@@ -41,6 +44,7 @@ RegistroEnemigo crearEnemigo(int id, const char* nombre, int tipo, int vida,
     return r;
 }
 
+// CREAR MODIFICADOR: define uno o dos cambios de atributos.
 RegistroModificador crearModificador(int id, const char* nombre, bool maldicion,
                                             int atr1, int val1, int atr2, int val2)
 {
@@ -55,6 +59,7 @@ RegistroModificador crearModificador(int id, const char* nombre, bool maldicion,
     return r;
 }
 
+// CREAR RECOMPENSA: vincula sala, mejora, multiplicador y maldicion por ID.
 RegistroRecompensa crearRecompensa(int id, int idSala, const char* nombre,
                                           int idMejora, int mult, int idMaldicion)
 {
@@ -70,11 +75,13 @@ RegistroRecompensa crearRecompensa(int id, int idSala, const char* nombre,
 
 //  datos
 
+// GENERACION DE ARCHIVOS: recrea las cinco tablas fijas al iniciar el programa.
 bool generarDatosIniciales()
 {
     //  Salas.dat
     // tipo: 1 inicio, 2 combate, 3 tesoro, 4 altar maldito, 5 final
 
+    // MAPA: conexiones de las diez salas; -1 indica ausencia de puerta.
     Archivo<RegistroSala> archSalas("data/Salas.dat");
     if (!archSalas.vaciar())
         return false;
@@ -91,6 +98,7 @@ bool generarDatosIniciales()
     archSalas.guardar(crearSala(10, 5, -1, -1, -1,  9, false));
 
     //  Enemigos.dat
+    // ESTADISTICAS BASE: vida, dano, velocidad, cadencia y puntos de cada tipo.
     Archivo<RegistroEnemigo> archEnemigos("data/Enemigos.dat");
     if (!archEnemigos.vaciar())
         return false;
@@ -100,6 +108,7 @@ bool generarDatosIniciales()
     archEnemigos.guardar(crearEnemigo(3, "Guardian",  3, 8, 2, 1,    0, 25));
 
     //  SalaEnemigos.dat  (1 Acolito, 2 Hechicero, 3 Guardian)
+    // ENEMIGOS POR SALA: cantidad de cada tipo, identificados por sus IDs.
     Archivo<RegistroSalaEnemigo> archSE("data/SalaEnemigos.dat");
     if (!archSE.vaciar())
         return false;
@@ -122,6 +131,7 @@ bool generarDatosIniciales()
     // atributos: 1 vida max, 2 danio, 3 velocidad, 4 proyectiles, 5 alcance,
     //            6 cadencia, 7 vida oculta, 8 vida actual, 9 vel. proyectil
     // "valor" es el cambio que se SUMA al atributo (negativo = resta)
+    // CATALOGO DE MEJORAS Y MALDICIONES: cambios positivos o negativos de atributos.
     Archivo<RegistroModificador> archMod("data/Modificadores.dat");
     if (!archMod.vaciar())
         return false;
@@ -138,6 +148,7 @@ bool generarDatosIniciales()
     archMod.guardar(crearModificador(10, "Maldicion de debilidad",   true,  2,  -1, 0,  0));
 
     //  Recompensas.dat
+    // RECOMPENSAS Y RELIQUIAS: sala, mejora, multiplicador y posible maldicion.
     Archivo<RegistroRecompensa> archRec("data/Recompensas.dat");
     if (!archRec.vaciar())
         return false;

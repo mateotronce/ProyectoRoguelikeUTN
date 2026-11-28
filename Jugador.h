@@ -5,8 +5,10 @@
 #include "Constantes.h"
 #include "Proyectil.h"
 
+// JUGADOR: contiene las estadisticas, temporizadores, forma y direccion del personaje.
 class Jugador : public sf::Drawable {
 public:
+    // Constructor: recibe la posicion inicial; las estadisticas tienen valores iniciales en los atributos.
     Jugador(sf::Vector2f posInicial);
 
     // Getters
@@ -37,11 +39,13 @@ public:
     void setCadencia(float cadencia);
     void setPosicion(sf::Vector2f pos);
 
+    // MOVIMIENTO Y APUNTADO: actualizacion por frame y direccion hacia el objetivo.
     void actualizar(float dt);
     void apuntarHacia(sf::Vector2f objetivo);
     sf::Vector2f getDireccion() const;
 
     // Combate
+    // DISPARO: recibe por referencia el vector de Juego, no crea un vector propio.
     void disparar(std::vector<Proyectil>& proyectiles);
     void recibirDanio(int danio);
     bool estaVivo() const;
@@ -53,9 +57,11 @@ public:
 private:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
+    // CONSTANTES DE COMBATE: invulnerabilidad y separacion angular de los disparos.
     static constexpr float DuracionInvulnerable = 1.f;  // segundos
     static constexpr float AnguloAbanico = 15.f;        // grados entre proyectiles
 
+    // ESTADISTICAS INICIALES: vida, dano, velocidad, disparos, alcance y cadencia.
     std::string m_nombre;
     int m_vidaMaxima = 6;
     int m_vida = 6;
@@ -67,9 +73,11 @@ private:
     float m_cadencia = 400.f; // Milisegundos entre disparos
     bool m_vidaOculta = false;
 
+    // TEMPORIZADORES: cadencia de disparo y tiempo de invulnerabilidad restante.
     float m_tiempoDesdeDisparo = 0.f;   // segundos
     float m_tiempoInvulnerable = 0.f;   // segundos que le quedan
 
+    // REPRESENTACION Y DIRECCION: forma visual y vector de apuntado.
     sf::RectangleShape m_forma;
     sf::Vector2f m_direccion{1.f, 0.f};
 };

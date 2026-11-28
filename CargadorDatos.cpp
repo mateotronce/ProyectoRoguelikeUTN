@@ -2,7 +2,7 @@
 #include "Archivo.h"
 #include "Mapa.h"
 
-// Lee todos los registros de un archivo
+// LECTURA GENERICA: reutiliza Archivo<T> para cargar cualquier tabla en un vector.
 template <class T>
 std::vector<T> leerTodo(const std::string& ruta)
 {
@@ -16,6 +16,7 @@ std::vector<T> leerTodo(const std::string& ruta)
     return registros;
 }
 
+// CARGA DE DATOS: lee los cinco .dat y verifica que sus vectores no esten vacios.
 bool CargadorDatos::cargar()
 {
     m_salas = leerTodo<RegistroSala>("data/Salas.dat");
@@ -28,6 +29,7 @@ bool CargadorDatos::cargar()
         && !m_modificadores.empty() && !m_recompensas.empty();
 }
 
+// ARMADO DEL MAPA: recibe el mapa real por referencia y carga las salas con sus datos.
 bool CargadorDatos::armarMapa(Mapa& mapa) const
 {
     if (!mapa.cargar(m_salas))
@@ -35,6 +37,7 @@ bool CargadorDatos::armarMapa(Mapa& mapa) const
 
     for (int id = 1; id <= 10; id++)
     {
+        // Puntero a la sala existente en Mapa; permite cargarla sin copiarla.
         Sala* sala = mapa.getSala(id);
         sala->cargarEnemigos(getEnemigosDeSala(id));
         sala->cargarRecompensas(getRecompensasDeSala(id));
@@ -42,6 +45,7 @@ bool CargadorDatos::armarMapa(Mapa& mapa) const
     return true;
 }
 
+// BUSCAR ENEMIGO: devuelve el registro con el ID solicitado o uno por defecto.
 RegistroEnemigo CargadorDatos::getEnemigo(int idEnemigo) const
 {
     for (const RegistroEnemigo& reg : m_enemigos)
@@ -51,6 +55,7 @@ RegistroEnemigo CargadorDatos::getEnemigo(int idEnemigo) const
     return RegistroEnemigo();
 }
 
+// CREAR OBJETO: transforma un RegistroModificador en un Objeto con efectos aplicables.
 Objeto CargadorDatos::getModificador(int idModificador) const
 {
     for (const RegistroModificador& reg : m_modificadores)
@@ -61,6 +66,7 @@ Objeto CargadorDatos::getModificador(int idModificador) const
     return Objeto();
 }
 
+// DISTRIBUCION DE ENEMIGOS: relaciona SalaEnemigos.dat con Enemigos.dat por ID.
 std::vector<RegistroEnemigo> CargadorDatos::getEnemigosDeSala(int idSala) const
 {
     std::vector<RegistroEnemigo> enemigos;
@@ -74,6 +80,7 @@ std::vector<RegistroEnemigo> CargadorDatos::getEnemigosDeSala(int idSala) const
     return enemigos;
 }
 
+// RECOMPENSAS POR SALA: relaciona Recompensas.dat con Modificadores.dat y crea objetos Recompensa.
 std::vector<Recompensa> CargadorDatos::getRecompensasDeSala(int idSala) const
 {
     std::vector<Recompensa> recompensas;

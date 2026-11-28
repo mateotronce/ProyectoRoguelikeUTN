@@ -8,23 +8,26 @@
 #include <vector>
 #include <SFML/Graphics.hpp>
 
-// Lo que paso en la sala durante un frame
+// RESULTADO DE UN FRAME: agrupa datos que Sala devuelve a Juego; no representa una entidad con comportamiento propio.
 struct EventosSala {
     bool seCompleto = false;                  // se elimino al ultimo enemigo
     int puntos = 0;                           // puntos de los enemigos eliminados
     const Recompensa* recompensa = nullptr;   // recompensa que se tomo
 };
 
+// SALA: administra combate, puertas, enemigos y recompensas de una camara.
 class Sala : public sf::Drawable {
 private:
     static constexpr float EsperaAparicion = 1.f;  // segundos
 
+    // IDENTIDAD Y CONEXIONES: puertas por direccion (-1 si no existe) y estado de progreso.
     int m_idSala = 0;
     int m_tipo = 0;
     int m_puertas[4] = {-1, -1, -1, -1};
     bool m_completada = false;
     bool m_opcional = false;
 
+    // ESTADO DEL COMBATE: controla puertas, espera de aparicion y recogida de recompensa.
     bool m_enCombate = false;          // puertas trabadas
     float m_tiempoParaAparecer = 0.f;
     bool m_recompensaTomada = false;
@@ -32,11 +35,14 @@ private:
     // Quienes aparecen al entrar (salen de SalaEnemigos.dat)
     std::vector<RegistroEnemigo> m_enemigosDeLaSala;
 
+    // VECTORES DE ENEMIGOS ACTIVOS: separados por clase concreta; distintos del vector de registros.
     std::vector<Acolito> m_acolitos;
     std::vector<Hechicero> m_hechiceros;
     std::vector<Guardian> m_guardianes;
+    // VECTOR DE RECOMPENSAS disponibles en esta sala.
     std::vector<Recompensa> m_recompensas;
 
+    // GENERACION Y ACTUALIZACION: crea enemigos concretos y actualiza su comportamiento.
     void hacerAparecerEnemigos();
     void actualizarEnemigos(float dt, Jugador& jugador, std::vector<Proyectil>& proyectiles);
     // Devuelven los puntos ganados y la recompensa tomada
@@ -47,9 +53,11 @@ private:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
 public:
+    // CONSTRUCTORES: sala vacia o inicializada desde RegistroSala.
     Sala() = default;
     Sala(const RegistroSala& datos);
 
+    // CONSULTAS DE SALA: identidad, tipo, conexiones y progreso.
     int getId() const;
     int getTipo() const;
     int getPuerta(int direccion) const;
@@ -60,14 +68,17 @@ public:
     void cargarComoCompletada();
     bool tieneEnemigos() const;   // sala de combate o final
 
+    // CARGA DE CONTENIDO: copia registros de enemigos y objetos Recompensa desde CargadorDatos.
     void cargarEnemigos(const std::vector<RegistroEnemigo>& enemigos);
     void cargarRecompensas(const std::vector<Recompensa>& recompensas);
 
     // Se llama al entrar: si la sala no esta completada traba las puertas
     void entrar();
 
+    // ACTUALIZACION POR FRAME: recibe jugador y proyectiles por referencia y devuelve los eventos.
     EventosSala actualizar(float dt, Jugador& jugador, std::vector<Proyectil>& proyectiles);
 
+    // CONSULTAS DE ESTADO: limpieza, puertas y visibilidad de recompensas.
     bool estaLimpia() const;
     bool puertasAbiertas() const;
     bool recompensasVisibles() const;

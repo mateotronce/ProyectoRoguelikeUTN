@@ -1,6 +1,7 @@
 #include "Recompensa.h"
 #include "Jugador.h"
 
+// CONSTRUCTOR POR DEFECTO: inicializa una recompensa sin identidad ni maldicion.
 Recompensa::Recompensa() {
     m_id = -1;
     m_nombre = "";
@@ -9,6 +10,7 @@ Recompensa::Recompensa() {
     prepararForma();
 }
 
+// CONSTRUCTOR DE MEJORA NORMAL: contiene un Objeto y su multiplicador.
 Recompensa::Recompensa(int id, std::string nombre, Objeto mejora, int multiplicador) {
     m_id = id;
     m_nombre = nombre;
@@ -18,6 +20,7 @@ Recompensa::Recompensa(int id, std::string nombre, Objeto mejora, int multiplica
     prepararForma();
 }
 
+// CONSTRUCTOR DE RELIQUIA: agrega un Objeto de maldicion ademas de la mejora.
 Recompensa::Recompensa(int id, std::string nombre, Objeto mejora,
                        int multiplicador, Objeto maldicion) {
     m_id = id;
@@ -40,12 +43,14 @@ void Recompensa::prepararForma() {
     m_pedestal.setFillColor(sf::Color(100, 95, 90));
 }
 
+// GETTERS: IDs y datos que Juego usa para registrar el historial.
 int Recompensa::getId() const { return m_id; }
 std::string Recompensa::getNombre() const { return m_nombre; }
 bool Recompensa::tieneMaldicion() const { return m_tieneMaldicion; }
 int Recompensa::getIdMejora() const { return m_mejora.getId(); }
 int Recompensa::getIdMaldicion() const { return m_tieneMaldicion ? m_maldicion.getId() : -1; }
 
+// DESCRIPCION PARA HUD: muestra nombre y, si es reliquia, mejora multiplicada y maldicion.
 std::string Recompensa::getDescripcion() const {
     std::string texto = m_nombre;
     if (m_tieneMaldicion) {
@@ -55,6 +60,7 @@ std::string Recompensa::getDescripcion() const {
     return texto;
 }
 
+// RECOGER RECOMPENSA: aplica la mejora con su multiplicador y la maldicion una vez si existe.
 void Recompensa::aplicar(Jugador& jugador) const {
     m_mejora.aplicar(jugador, m_multiplicador);
     if (m_tieneMaldicion) {
@@ -62,6 +68,7 @@ void Recompensa::aplicar(Jugador& jugador) const {
     }
 }
 
+// POSICION: mueve la forma y el pedestal juntos; Sala asigna su ubicacion.
 void Recompensa::setPosicion(sf::Vector2f pos) {
     m_forma.setPosition(pos);
     m_pedestal.setPosition(pos);
@@ -69,6 +76,7 @@ void Recompensa::setPosicion(sf::Vector2f pos) {
 sf::Vector2f Recompensa::getPosicion() const { return m_forma.getPosition(); }
 sf::FloatRect Recompensa::getCaja() const { return m_forma.getGlobalBounds(); }
 
+// DIBUJO: muestra pedestal solo si tiene maldicion y luego la forma.
 void Recompensa::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     if (m_tieneMaldicion)
         target.draw(m_pedestal, states);

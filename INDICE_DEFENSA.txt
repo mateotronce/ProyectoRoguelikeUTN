@@ -1,0 +1,44 @@
+DIEZ SELLOS | INDICE RAPIDO DE DEFENSA
+Lineas de la version comentada. Tambien podes buscar el nombre del metodo o atributo con Ctrl+F.
+
+Inicio del programa: main.cpp:5  |  int main()
+Instancia de Juego: main.cpp:11  |  Juego juego;
+Ciclo principal: Juego.cpp:30  |  int Juego::ejecutar()
+Estados del juego: Juego.h:22  |  enum class Estado
+Composicion de Juego: Juego.h:57  |  CargadorDatos m_datos;
+Declaracion del vector compartido: Juego.h:63  |  std::vector<Proyectil> m_proyectiles;
+Disparo con mouse: Juego.cpp:278  |  m_jugador.disparar(m_proyectiles);
+Construccion de proyectil del jugador: Jugador.cpp:95  |  proyectiles.emplace_back(
+Construccion de proyectil enemigo: Hechicero.cpp:35  |  proyectiles.emplace_back(
+Procedencia del proyectil: Proyectil.h:33  |  bool m_esEnemigo;
+Colisiones y eliminacion de disparos: Sala.cpp:164  |  int Sala::actualizarProyectiles(
+Datos del enemigo (referencia local): Sala.cpp:109  |  const RegistroEnemigo& datos =
+Constructor base de enemigos: Enemigo.cpp:5  |  Enemigo::Enemigo(
+Creacion de enemigos: Sala.cpp:106  |  void Sala::hacerAparecerEnemigos()
+Herencia: Hechicero.h:8  |  class Hechicero : public Enemigo
+Estadisticas iniciales del jugador: Jugador.h:66  |  int m_vidaMaxima =
+Movimiento WASD: Jugador.cpp:46  |  void Jugador::actualizar(
+Cadencia del jugador: Jugador.cpp:84  |  void Jugador::disparar(
+Invulnerabilidad y dano: Jugador.cpp:102  |  void Jugador::recibirDanio(
+Mapa fijo: Mapa.h:10  |  int m_matriz[4][6]
+Validacion y creacion de salas: Mapa.cpp:26  |  bool Mapa::cargar(
+Cambio de sala: Mapa.cpp:105  |  bool Mapa::cambiarSala(
+Creacion de archivos de datos: Generadordatos.cpp:79  |  bool generarDatosIniciales()
+Template de archivos: Archivo.h:14  |  template <class T>
+Lectura de registro: Archivo.h:79  |  T leer(
+Escritura de registro: Archivo.h:47  |  bool guardar(T reg)
+Carga de los cinco archivos: CargadorDatos.cpp:20  |  bool CargadorDatos::cargar()
+Relacion sala y enemigos: CargadorDatos.cpp:70  |  std::vector<RegistroEnemigo> CargadorDatos::getEnemigosDeSala(
+Clases de registros: Registros.h:16  |  class RegistroSala
+Estado inicial del guardado: Registros.cpp:394  |  RegistroPartida::RegistroPartida()
+Guardado de partida: Juego.cpp:104  |  void Juego::guardarPartida()
+Restauracion de partida: Juego.cpp:63  |  void Juego::cargarPartida(
+Escritura del guardado unico: ArchivoPartida.cpp:28  |  bool ArchivoPartida::guardar(
+Aplicacion de recompensa: Recompensa.cpp:64  |  void Recompensa::aplicar(
+Cambios de atributos: Objeto.cpp:33  |  void Objeto::aplicarEfecto(
+EventosSala: Sala.h:12  |  struct EventosSala
+Victoria y derrota: Juego.cpp:125  |  void Juego::terminarPartida(
+Menus y controles: Juego.cpp:186  |  void Juego::procesarEvento(
+Seleccion de opcion: Menu.cpp:44  |  int Menu::procesarEvento(
+Mira: Mira.cpp:21  |  void Mira::setPosicion(
+HUD: Juego.cpp:397  |  void Juego::dibujarHud()

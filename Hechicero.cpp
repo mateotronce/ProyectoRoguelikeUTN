@@ -1,12 +1,12 @@
 #include "Hechicero.h"
 #include "Constantes.h"
 
-/// Constructor ///
+// CONSTRUCTOR DERIVADO: inicializa Enemigo con datos, posicion, tamano y color propios.
 Hechicero::Hechicero(const RegistroEnemigo& datos, sf::Vector2f pos)
     : Enemigo(datos, pos, {32.f, 32.f}, sf::Color(120, 60, 200)) {
 }
 
-/// Se acerca y dispara en cada frame ///
+// ACTUALIZACION: acumula tiempo, se acerca al jugador e intenta atacar usando el vector recibido.
 void Hechicero::actualizar(float dt, const Jugador& jugador, std::vector<Proyectil>& proyectiles) {
     tiempoDesdeUltimoDisparo += dt;
 
@@ -14,12 +14,12 @@ void Hechicero::actualizar(float dt, const Jugador& jugador, std::vector<Proyect
     Ataque(jugador.getPosicion(), proyectiles);
 }
 
-/// Se acerca al jugador hasta quedar a 5 casilleros ///
+// MOVIMIENTO A DISTANCIA: reutiliza moverHacia con una distancia minima de ataque.
 void Hechicero::acercarse(float dt, sf::Vector2f posJugador) {
     moverHacia(posJugador, dt, DistanciaAtaque * TamCasillero);
 }
 
-/// Dispara segun su cadencia cuando esta a 5 casilleros o menos ///
+// ATAQUE ENEMIGO: comprueba distancia y cadencia antes de crear el proyectil.
 bool Hechicero::Ataque(sf::Vector2f posJugador, std::vector<Proyectil>& proyectiles) {
     const sf::Vector2f d = posJugador - getPosicion();
     const float distancia = d.length();
@@ -31,6 +31,7 @@ bool Hechicero::Ataque(sf::Vector2f posJugador, std::vector<Proyectil>& proyecti
         return false;
 
     // Apunta a donde esta el jugador en este instante
+    // CREACION DEL PROYECTIL ENEMIGO: emplace_back lo construye en el vector de Juego; true identifica su procedencia.
     proyectiles.emplace_back(getPosicion(), d, VelocidadProyectil * TamCasillero,
                              AlcanceProyectil * TamCasillero, getDanio(), true);
 

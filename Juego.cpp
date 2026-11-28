@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <iostream>
 
+// CONSTRUCTOR: inicializa ventana, jugador y menus mediante la lista de inicializacion.
 Juego::Juego()
     : m_ventana(sf::VideoMode({800, 600}), "Diez Sellos"),
       m_jugador({400.f, 300.f}),
@@ -11,6 +12,7 @@ Juego::Juego()
       m_menuPausa(m_fuente, {"Continuar", "Salir al menu"}, 280.f),
       m_menuFin(m_fuente, {"Volver al menu"}, 380.f)
 {
+    // Limite de FPS y preparacion de recursos antes de empezar.
     m_ventana.setFramerateLimit(60);
 
     // Datos fijos y fuente
@@ -24,12 +26,12 @@ Juego::Juego()
     cambiarEstado(Estado::Menu);
 }
 
+// CICLO PRINCIPAL: procesa eventos, calcula delta time, actualiza y dibuja cada frame.
 int Juego::ejecutar()
 {
     if (!m_listo)
         return 1;
 
-    // game loop
     while (m_ventana.isOpen())
     {
         procesarEventos();
@@ -44,8 +46,8 @@ int Juego::ejecutar()
     return 0;
 }
 
-//  partida
 
+// NUEVA PARTIDA: crea un RegistroPartida con valores iniciales y reemplaza el guardado.
 void Juego::nuevaPartida()
 {
     RegistroPartida partida;
@@ -57,6 +59,7 @@ void Juego::nuevaPartida()
     guardarPartida();
 }
 
+// CARGAR PARTIDA: restaura mapa, jugador y estado a partir del registro recibido por referencia constante.
 void Juego::cargarPartida(const RegistroPartida& partida)
 {
     m_partida = partida;
@@ -92,13 +95,14 @@ void Juego::cargarPartida(const RegistroPartida& partida)
         }
     }
 
+    // Limpia los disparos anteriores antes de entrar a la sala recuperada.
     m_proyectiles.clear();
     sala.entrar();
 }
 
+// GUARDADO: copia las estadisticas y el progreso de las salas a m_partida y escribe Partida.dat.
 void Juego::guardarPartida()
 {
-    // Copia el estado actual al registro y lo graba
     m_partida.setVidaActual(m_jugador.getVida());
     m_partida.setVidaMaxima(m_jugador.getVidaMaxima());
     m_partida.setDanio(m_jugador.getDanio());
@@ -117,6 +121,7 @@ void Juego::guardarPartida()
         std::cerr << "No se pudo guardar la partida\n";
 }
 
+// VICTORIA O DERROTA: marca la partida finalizada, guarda y cambia a la pantalla de fin.
 void Juego::terminarPartida(bool victoria)
 {
     if (victoria)
@@ -129,7 +134,7 @@ void Juego::terminarPartida(bool victoria)
     cambiarEstado(Estado::Fin);
 }
 
-// Agrega el id en el primer lugar libre del historial
+// HISTORIAL: guarda el ID de la mejora o maldicion en el primer espacio libre.
 void Juego::registrarModificador(int idModificador)
 {
     for (int i = 0; i < RegistroPartida::CantidadModificadores; i++)
@@ -142,6 +147,7 @@ void Juego::registrarModificador(int idModificador)
     }
 }
 
+// CAMBIO DE ESTADO: controla cursor, disponibilidad de Continuar y seleccion de menus.
 void Juego::cambiarEstado(Estado estado)
 {
     m_estado = estado;
@@ -163,8 +169,8 @@ void Juego::cambiarEstado(Estado estado)
         m_menuFin.reiniciar();
 }
 
-//  ciclo
 
+// EVENTOS SFML: extrae los eventos pendientes y deriva los que no cierran la ventana.
 void Juego::procesarEventos()
 {
     while (const std::optional evento = m_ventana.pollEvent())
@@ -176,6 +182,7 @@ void Juego::procesarEventos()
     }
 }
 
+// CONTROLES POR ESTADO: interpreta teclado y mouse segun la pantalla actual.
 void Juego::procesarEvento(const sf::Event& evento)
 {
     const auto* tecla = evento.getIf<sf::Event::KeyPressed>();
@@ -183,6 +190,7 @@ void Juego::procesarEvento(const sf::Event& evento)
 
     switch (m_estado)
     {
+    // MENU PRINCIPAL: nueva partida, continuar desde archivo o salir.
     case Estado::Menu:
     {
         const int opcion = m_menuPrincipal.procesarEvento(evento);
@@ -201,6 +209,7 @@ void Juego::procesarEvento(const sf::Event& evento)
             m_ventana.close();
         break;
     }
+    // CONFIRMACION: acepta o cancela el reemplazo del guardado.
     case Estado::Confirmar:
     {
         const int opcion = m_menuConfirmar.procesarEvento(evento);
@@ -210,6 +219,7 @@ void Juego::procesarEvento(const sf::Event& evento)
             cambiarEstado(Estado::Menu);
         break;
     }
+    // INGRESO DE NOMBRE: limita caracteres y permite comenzar con Enter.
     case Estado::IngresoNombre:
         if (const auto* texto = evento.getIf<sf::Event::TextEntered>())
         {
@@ -227,10 +237,12 @@ void Juego::procesarEvento(const sf::Event& evento)
         else if (esc)
             cambiarEstado(Estado::Menu);
         break;
+    // PAUSA: Escape detiene las actualizaciones de la partida.
     case Estado::Partida:
         if (esc)
             cambiarEstado(Estado::Pausa);
         break;
+    // MENU DE PAUSA: reanuda o vuelve al menu sin guardar el combate actual.
     case Estado::Pausa:
     {
         // Salir al menu no guarda: queda el ultimo guardado
@@ -241,6 +253,7 @@ void Juego::procesarEvento(const sf::Event& evento)
             cambiarEstado(Estado::Menu);
         break;
     }
+    // PANTALLA FINAL: permite regresar al menu principal.
     case Estado::Fin:
         if (m_menuFin.procesarEvento(evento) == 0)
             cambiarEstado(Estado::Menu);
@@ -248,8 +261,10 @@ void Juego::procesarEvento(const sf::Event& evento)
     }
 }
 
+// ACTUALIZACION DE PARTIDA: coordina jugador, sala, puntaje, recompensas y transiciones.
 void Juego::actualizarPartida(float dt)
 {
+    // Convierte la posicion del mouse de pixeles de ventana a coordenadas del juego.
     const sf::Vector2f posMouse = m_ventana.mapPixelToCoords(sf::Mouse::getPosition(m_ventana));
 
     // Jugador
@@ -258,13 +273,15 @@ void Juego::actualizarPartida(float dt)
     m_jugador.apuntarHacia(posMouse);
     m_mira.setPosicion(posMouse);
 
+    // DISPARO DEL JUGADOR: pasa m_proyectiles por referencia para agregar disparos al vector original.
     if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left))
         m_jugador.disparar(m_proyectiles);
 
-    // Sala actual: enemigos, proyectiles y recompensas
+    // ACTUALIZACION DE SALA: pasa jugador y vector por referencia; recibe puntos, finalizacion y recompensa.
     const EventosSala eventos = m_mapa.getSalaActual().actualizar(dt, m_jugador, m_proyectiles);
     m_partida.setPuntaje(m_partida.getPuntaje() + eventos.puntos);
 
+    // CONDICION DE DERROTA: la vida del jugador llego a cero.
     if (!m_jugador.estaVivo())
     {
         terminarPartida(false);
@@ -281,6 +298,7 @@ void Juego::actualizarPartida(float dt)
     }
 
     // Sala limpia: suma puntos y guarda; en la sala 10 se gana
+    // VICTORIA: suma puntos por sala y termina la partida al completar la sala 10.
     if (eventos.seCompleto)
     {
         m_partida.setPuntaje(m_partida.getPuntaje() + PuntosSala);
@@ -300,6 +318,7 @@ void Juego::actualizarPartida(float dt)
             // se entra por la puerta opuesta de la sala nueva
             const int opuesta[4] = {1, 0, 3, 2};
             m_jugador.setPosicion(Sala::getEntrada(opuesta[direccion]));
+            // CAMBIO DE SALA: elimina los disparos de la sala anterior y prepara la nueva.
             m_proyectiles.clear();
             m_mapa.getSalaActual().entrar();
 
@@ -310,8 +329,8 @@ void Juego::actualizarPartida(float dt)
     }
 }
 
-//  dibujo
 
+// RENDERIZADO POR ESTADO: limpia la ventana, dibuja la pantalla correspondiente y presenta el frame.
 void Juego::dibujar()
 {
     m_ventana.clear(sf::Color(20, 18, 22));
@@ -364,6 +383,7 @@ void Juego::dibujar()
     m_ventana.display();
 }
 
+// DIBUJO DE PARTIDA: sala, proyectiles, jugador e interfaz, en ese orden.
 void Juego::dibujarPartida()
 {
     m_ventana.draw(m_mapa.getSalaActual());
@@ -373,6 +393,7 @@ void Juego::dibujarPartida()
     dibujarHud();
 }
 
+// HUD: muestra vida, sala, puntaje, estadisticas y descripcion de recompensas.
 void Juego::dibujarHud()
 {
     // Corazones arriba a la izquierda (no se muestran con la maldicion de vida oculta)
@@ -418,6 +439,7 @@ void Juego::dibujarHud()
 }
 
 // Capa negra semitransparente para pausa y fin
+// SUPERPOSICION OSCURA: fondo de pausa y pantalla final.
 void Juego::dibujarOscurecido()
 {
     sf::RectangleShape capa({800.f, 600.f});
@@ -425,6 +447,7 @@ void Juego::dibujarOscurecido()
     m_ventana.draw(capa);
 }
 
+// TEXTO CENTRADO: crea texto SFML y ajusta su origen para centrarlo.
 void Juego::dibujarTextoCentrado(const std::string& texto, unsigned tamanio, float y, sf::Color color)
 {
     sf::Text t(m_fuente, texto, tamanio);

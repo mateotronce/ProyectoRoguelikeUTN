@@ -1,15 +1,18 @@
 #include "Menu.h"
 
+// CONSTRUCTOR: guarda la direccion de la fuente, copia las opciones y las habilita inicialmente.
 Menu::Menu(const sf::Font& fuente, std::vector<std::string> opciones, float yInicial)
     : m_fuente(&fuente), m_opciones(opciones), m_habilitadas(opciones.size(), true), m_y(yInicial) {
 }
 
+// HABILITAR OPCION: Juego lo usa para permitir o bloquear Continuar.
 void Menu::setHabilitada(int indice, bool habilitada) {
     m_habilitadas[indice] = habilitada;
     if (!habilitada && m_seleccionada == indice)
         reiniciar();
 }
 
+// SELECCION INICIAL: vuelve a la primera opcion habilitada.
 void Menu::reiniciar() {
     m_seleccionada = 0;
     while (m_seleccionada < static_cast<int>(m_opciones.size()) - 1 && !m_habilitadas[m_seleccionada])
@@ -37,6 +40,7 @@ void Menu::mover(int paso) {
     }
 }
 
+// ENTRADA DE MENU: devuelve el indice elegido con teclado o mouse, o -1 si no se elige nada.
 int Menu::procesarEvento(const sf::Event& evento) {
     // Teclado
     if (const auto* tecla = evento.getIf<sf::Event::KeyPressed>()) {
@@ -63,8 +67,8 @@ int Menu::procesarEvento(const sf::Event& evento) {
     return -1;
 }
 
+// DIBUJO DEL MENU: genera cada texto y distingue seleccion y opciones deshabilitadas.
 void Menu::dibujar(sf::RenderTarget& target) const {
-    // Amarilla la seleccionada, gris las deshabilitadas
     for (size_t i = 0; i < m_opciones.size(); i++) {
         sf::Text texto = crearTexto(i);
         if (!m_habilitadas[i]) texto.setFillColor(sf::Color(90, 90, 90));

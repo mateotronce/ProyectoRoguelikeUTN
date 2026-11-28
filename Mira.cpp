@@ -1,5 +1,6 @@
 #include "Mira.h"
 
+// CONSTRUCTOR: configura tamanos, origen centrado y color de las tres piezas.
 Mira::Mira()
     : m_circulo(10.f), m_horizontal({24.f, 2.f}), m_vertical({2.f, 24.f})
 {
@@ -16,6 +17,7 @@ Mira::Mira()
     m_vertical.setFillColor(sf::Color::Red);
 }
 
+// SEGUIMIENTO DEL MOUSE: mueve las tres piezas al mismo punto.
 void Mira::setPosicion(sf::Vector2f pos)
 {
     m_circulo.setPosition(pos);
@@ -23,6 +25,7 @@ void Mira::setPosicion(sf::Vector2f pos)
     m_vertical.setPosition(pos);
 }
 
+// DIBUJO: renderiza las tres formas que componen la mira.
 void Mira::draw(sf::RenderTarget& target, sf::RenderStates states) const
 {
     target.draw(m_circulo, states);

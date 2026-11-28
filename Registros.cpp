@@ -3,6 +3,7 @@
 
 //  RegistroSala
 
+// CONSTRUCTOR: ID y tipo por defecto; todas las puertas comienzan en -1.
 RegistroSala::RegistroSala()
 {
     setIdSala(0);
@@ -14,6 +15,7 @@ RegistroSala::RegistroSala()
     setOpcional(false);
 }
 
+// GETTERS Y SETTERS DE SALA: acceso a ID, tipo, puertas y opcionalidad.
 int RegistroSala::getIdSala() const
 {
     return _idSala;
@@ -86,6 +88,7 @@ void RegistroSala::setOpcional(bool valor)
 
 //  RegistroSalaEnemigo
 
+// CONSTRUCTOR: inicializa la relacion sala-enemigo con cantidad cero.
 RegistroSalaEnemigo::RegistroSalaEnemigo()
 {
     setIdSala(0);
@@ -93,6 +96,7 @@ RegistroSalaEnemigo::RegistroSalaEnemigo()
     setCantidad(0);
 }
 
+// GETTERS Y SETTERS DE RELACION: sala, enemigo y cantidad.
 int RegistroSalaEnemigo::getIdSala() const
 {
     return _idSala;
@@ -125,6 +129,7 @@ void RegistroSalaEnemigo::setCantidad(int valor)
 
 //  RegistroEnemigo
 
+// CONSTRUCTOR: inicializa un registro de enemigo sin estadisticas ni nombre.
 RegistroEnemigo::RegistroEnemigo()
 {
     setIdEnemigo(0);
@@ -137,6 +142,7 @@ RegistroEnemigo::RegistroEnemigo()
     setPuntos(0);
 }
 
+// GETTERS Y SETTERS DE ENEMIGO: ID, nombre, tipo y estadisticas base.
 int RegistroEnemigo::getIdEnemigo() const
 {
     return _idEnemigo;
@@ -152,6 +158,7 @@ const char* RegistroEnemigo::getNombre() const
     return _nombre;
 }
 
+// TEXTO DE TAMANO FIJO: copia el nombre y garantiza el terminador nulo.
 void RegistroEnemigo::setNombre(const char* nombre)
 {
     strncpy(_nombre, nombre, sizeof(_nombre) - 1);
@@ -220,6 +227,7 @@ void RegistroEnemigo::setPuntos(int valor)
 
 //  RegistroModificador
 
+// CONSTRUCTOR: inicializa un modificador sin efectos.
 RegistroModificador::RegistroModificador()
 {
     setIdModificador(0);
@@ -231,6 +239,7 @@ RegistroModificador::RegistroModificador()
     setValor2(0);
 }
 
+// GETTERS Y SETTERS DE MODIFICADOR: ID, nombre, maldicion y pares atributo-valor.
 int RegistroModificador::getIdModificador() const
 {
     return _idModificador;
@@ -246,6 +255,7 @@ const char* RegistroModificador::getNombre() const
     return _nombre;
 }
 
+// Copia el nombre sin superar el espacio disponible y agrega el terminador nulo.
 void RegistroModificador::setNombre(const char* nombre)
 {
     strncpy(_nombre, nombre, sizeof(_nombre) - 1);
@@ -304,6 +314,7 @@ void RegistroModificador::setValor2(int valor)
 
 //  RegistroRecompensa
 
+// CONSTRUCTOR: multiplicador 1 y maldicion -1 por defecto.
 RegistroRecompensa::RegistroRecompensa()
 {
     setIdRecompensa(0);
@@ -314,6 +325,7 @@ RegistroRecompensa::RegistroRecompensa()
     setIdMaldicion(-1);
 }
 
+// GETTERS Y SETTERS DE RECOMPENSA: ID, sala, nombre, mejora y maldicion.
 int RegistroRecompensa::getIdRecompensa() const
 {
     return _idRecompensa;
@@ -339,6 +351,7 @@ const char* RegistroRecompensa::getNombre() const
     return _nombre;
 }
 
+// Copia segura al arreglo de caracteres de tamano fijo.
 void RegistroRecompensa::setNombre(const char* nombre)
 {
     strncpy(_nombre, nombre, sizeof(_nombre) - 1);
@@ -377,6 +390,7 @@ void RegistroRecompensa::setIdMaldicion(int valor)
 
 //  RegistroPartida
 
+// ESTADO INICIAL DE PARTIDA: valores base del jugador, sala 1, puntaje cero y banderas desactivadas.
 RegistroPartida::RegistroPartida()
 {
     setNombreJugador("");
@@ -390,10 +404,12 @@ RegistroPartida::RegistroPartida()
     setCadencia(400);
     setVidaOculta(false);
     setSalaActual(1);
+    // INICIALIZA PROGRESO: ninguna de las diez salas esta completada.
     for (int i = 0; i < CantidadSalasCompletadas; i++)
     {
         setSalaCompletada(i, false);
     }
+    // INICIALIZA HISTORIAL: -1 identifica cada espacio libre.
     for (int i = 0; i < CantidadModificadores; i++)
     {
         setModificador(i, -1);
@@ -403,11 +419,13 @@ RegistroPartida::RegistroPartida()
     setVictoria(false);
 }
 
+// GETTERS Y SETTERS DE PARTIDA: acceden a los datos que Juego guarda y restaura.
 const char* RegistroPartida::getNombreJugador() const
 {
     return _nombreJugador;
 }
 
+// Copia el nombre al char[20] y garantiza que termine en nulo.
 void RegistroPartida::setNombreJugador(const char* nombreJugador)
 {
     strncpy(_nombreJugador, nombreJugador, sizeof(_nombreJugador) - 1);
@@ -514,6 +532,7 @@ void RegistroPartida::setSalaActual(int valor)
     _salaActual = valor;
 }
 
+// LECTURA DE PROGRESO: valida el indice antes de consultar el arreglo.
 bool RegistroPartida::getSalaCompletada(int posicion) const
 {
     if (posicion < 0 || posicion >= CantidadSalasCompletadas)
@@ -523,6 +542,7 @@ bool RegistroPartida::getSalaCompletada(int posicion) const
     return _salasCompletadas[posicion];
 }
 
+// ESCRITURA DE PROGRESO: modifica una posicion valida del arreglo de salas.
 void RegistroPartida::setSalaCompletada(int posicion, bool valor)
 {
     if (posicion < 0 || posicion >= CantidadSalasCompletadas)
@@ -532,6 +552,7 @@ void RegistroPartida::setSalaCompletada(int posicion, bool valor)
     _salasCompletadas[posicion] = valor;
 }
 
+// LECTURA DE HISTORIAL: devuelve el ID almacenado o -1 si el indice no es valido.
 int RegistroPartida::getModificador(int posicion) const
 {
     if (posicion < 0 || posicion >= CantidadModificadores)
@@ -541,6 +562,7 @@ int RegistroPartida::getModificador(int posicion) const
     return _modificadores[posicion];
 }
 
+// ESCRITURA DE HISTORIAL: valida el indice y almacena el ID.
 void RegistroPartida::setModificador(int posicion, int valor)
 {
     if (posicion < 0 || posicion >= CantidadModificadores)
@@ -550,6 +572,7 @@ void RegistroPartida::setModificador(int posicion, int valor)
     _modificadores[posicion] = valor;
 }
 
+// RESULTADO DE PARTIDA: acceso al puntaje y a las banderas de finalizacion y victoria.
 int RegistroPartida::getPuntaje() const
 {
     return _puntaje;

@@ -1,5 +1,6 @@
 #include "Mapa.h"
 
+// BUSQUEDA EN MATRIZ: devuelve las coordenadas de un ID mediante referencias.
 bool Mapa::buscarPosicion(int idSala, int& fila, int& columna) const {
     for (int f = 0; f < 4; f++) {
         for (int c = 0; c < 6; c++) {
@@ -13,6 +14,7 @@ bool Mapa::buscarPosicion(int idSala, int& fila, int& columna) const {
     return false;
 }
 
+// CONSULTA DE CASILLA: valida limites antes de acceder a la matriz.
 int Mapa::getIdEnPosicion(int fila, int columna) const {
     if (fila < 0 || fila >= 4 || columna < 0 || columna >= 6)
         return 0;
@@ -20,14 +22,17 @@ int Mapa::getIdEnPosicion(int fila, int columna) const {
     return m_matriz[fila][columna];
 }
 
+// CARGA DEL MAPA: verifica los diez registros y construye las salas en un arreglo temporal.
 bool Mapa::cargar(const std::vector<RegistroSala>& registros) {
     if (registros.size() != 10)
         return false;
 
+    // Arreglos temporales para construir salas y detectar IDs duplicados.
     Sala nuevasSalas[10];
     bool vistos[10] = {false};
 
     for (int i = 0; i < 10; i++) {
+        // DECLARACION DE DATOS DE SALA: referencia constante al registro actual.
         const RegistroSala& datos = registros[i];
 
         if (datos.getIdSala() < 1 || datos.getIdSala() > 10)
@@ -37,6 +42,7 @@ bool Mapa::cargar(const std::vector<RegistroSala>& registros) {
         if (datos.getTipo() < 1 || datos.getTipo() > 5)
             return false;
 
+        // VALIDACION DE PUERTAS: cada destino debe ser -1 o un ID valido.
         int puertas[4] = {
             datos.getSalaNorte(), datos.getSalaSur(),
             datos.getSalaEste(), datos.getSalaOeste()
@@ -48,6 +54,7 @@ bool Mapa::cargar(const std::vector<RegistroSala>& registros) {
         }
 
         vistos[datos.getIdSala() - 1] = true;
+        // CREACION DE SALA: usa el registro y lo ubica segun su ID menos uno.
         nuevasSalas[datos.getIdSala() - 1] = Sala(datos);
     }
 
@@ -57,6 +64,7 @@ bool Mapa::cargar(const std::vector<RegistroSala>& registros) {
     }
 
     for (int i = 0; i < 10; i++)
+        // Copia las salas validadas al arreglo definitivo del mapa.
         m_salas[i] = nuevasSalas[i];
 
     m_salaActual = 1;
@@ -64,14 +72,17 @@ bool Mapa::cargar(const std::vector<RegistroSala>& registros) {
     return true;
 }
 
+// ESTADO DE CARGA: informa si se completo la construccion del mapa.
 bool Mapa::estaCargado() const {
     return m_cargado;
 }
 
+// SALA ACTUAL: devuelve una referencia al objeto real del arreglo.
 Sala& Mapa::getSalaActual() {
     return m_salas[m_salaActual - 1];
 }
 
+// BUSQUEDA POR ID: devuelve un puntero a la sala o nullptr si no es valida.
 Sala* Mapa::getSala(int idSala) {
     if (!m_cargado || idSala < 1 || idSala > 10)
         return nullptr;
@@ -79,15 +90,18 @@ Sala* Mapa::getSala(int idSala) {
     return &m_salas[idSala - 1];
 }
 
+// ID ACTUAL: devuelve el numero de sala para guardado, HUD y victoria.
 int Mapa::getNumeroSalaActual() const {
     return m_salaActual;
 }
 
+// RESTAURACION: establece el ID de sala guardado si esta dentro del rango.
 void Mapa::setSalaActual(int idSala) {
     if (idSala >= 1 && idSala <= 10)
         m_salaActual = idSala;
 }
 
+// TRANSICION: valida direccion, puertas abiertas, vecino en la matriz y conexion del registro.
 bool Mapa::cambiarSala(int direccion) {
     if (!m_cargado || direccion < 0 || direccion > 3)
         return false;
@@ -120,6 +134,7 @@ bool Mapa::cambiarSala(int direccion) {
     return true;
 }
 
+// Marca una sala por ID mediante un puntero al objeto real.
 void Mapa::marcarCompletada(int idSala) {
     Sala* sala = getSala(idSala);
     if (sala != nullptr)

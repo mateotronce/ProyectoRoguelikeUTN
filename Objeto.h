@@ -6,6 +6,7 @@
 // Un valor positivo suma y uno negativo resta.
 class Objeto {
 private:
+    // IDENTIDAD Y EFECTOS: contiene el ID del modificador y hasta dos pares atributo-valor.
     int m_id;
     std::string m_nombre;
     bool m_esMaldicion;
@@ -14,6 +15,7 @@ private:
     int m_atributo2;
     int m_valor2;
 
+    // Aplica un efecto puntual sobre el jugador real recibido por referencia.
     void aplicarEfecto(Jugador& jugador, int atributo, int valor) const;
 
 public:
@@ -25,5 +27,6 @@ public:
     std::string getNombre() const;
     bool esMaldicion() const;
 
+    // Aplica ambos efectos la cantidad de veces indicada por el multiplicador.
     void aplicar(Jugador& jugador, int veces = 1) const;
 };
